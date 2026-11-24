@@ -20,5 +20,8 @@
   "homepage": "https://github.com/BIJIN23/Github-Clone#readme",
   "devDependencies": {
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "argon2": "^0.45.2"
   }
 }
