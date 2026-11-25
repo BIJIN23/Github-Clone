@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import projectRoutes from "./routes/projectRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import cookieParser from "cookie-parser";
 
 dotenv.config();
 
@@ -11,6 +12,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
 app.use(cors());
+app.use(cookieParser());
 app.use(express.json());
 
 app.get("/api/health", (req, res) => {
