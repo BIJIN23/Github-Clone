@@ -16,6 +16,11 @@ model Project {
   name      String
   status    String   @default("planning")
   createdAt DateTime @default(now())
+
+  ownerId   Int
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
 }
 model User {
   id           Int       @id @default(autoincrement())
@@ -25,6 +30,7 @@ model User {
   createdAt    DateTime  @default(now())
 
   sessions     Session[]
+  projects     Project[]
 }
 
 model Session {

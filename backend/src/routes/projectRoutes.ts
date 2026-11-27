@@ -6,9 +6,11 @@ import {
   getProjects,
   updateProject,
 } from "../controllers/projectController.js";
+import { requireAuth } from "../middleware/requireAuth.js";
 
 const router = Router();
 
+router.use(requireAuth);
 router.patch("/:id", updateProject);
 router.delete("/:id", deleteProject);
 router.get("/:id", getProjectbyId);
