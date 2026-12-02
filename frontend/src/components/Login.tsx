@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { login } from "../api/auth";
+import { getCurrentUser, login } from "../api/auth";
+import type { User } from "../types/user";
 
 type LoginProps = {
-    onLoginSuccess: () => void;
+    onLoginSuccess: (user: User) => void;
 };
+
 
 export default function Login({ onLoginSuccess }: LoginProps) {
     const [email, setEmail] = useState("");
@@ -19,8 +21,13 @@ export default function Login({ onLoginSuccess }: LoginProps) {
         setError(null);
 
         login({ email, password })
-            .then(() => {
-                onLoginSuccess();
+            .then(() => getCurrentUser())
+            .then((loggedInUser) => {
+                if (!loggedInUser) {
+                    throw new Error("Session could not be verified");
+                }
+
+                onLoginSuccess(loggedInUser);
             })
             .catch((err: unknown) => {
                 setError(
