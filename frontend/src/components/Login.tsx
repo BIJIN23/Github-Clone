@@ -1,18 +1,21 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { FormEvent } from "react";
 import { getCurrentUser, login } from "../api/auth";
-import type { User } from "../types/user";
-
-type LoginProps = {
-    onLoginSuccess: (user: User) => void;
-};
+import { AuthContext } from "../context/AuthContext";
 
 
-export default function Login({ onLoginSuccess }: LoginProps) {
+
+export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const auth = useContext(AuthContext)
+    if (auth === undefined) {
+        throw new Error('Error')
+    }
+    const { loginSuccess } = auth;
 
     function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -27,7 +30,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
                     throw new Error("Session could not be verified");
                 }
 
-                onLoginSuccess(loggedInUser);
+                loginSuccess(loggedInUser);
             })
             .catch((err: unknown) => {
                 setError(

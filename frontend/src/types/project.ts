@@ -1,4 +1,4 @@
-export type ProjectStatus = "planning" | "active" | "done";
+export type ProjectStatus = "planning" | "active" | "completed";
 
 export interface Project {
   id: number;
@@ -6,4 +6,8 @@ export interface Project {
   status: ProjectStatus;
   ownerId: number;
   createdAt: string;
+}
+export interface createProjectInput {
+  name: string;
+  status: ProjectStatus;
 }

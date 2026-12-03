@@ -191,3 +191,249 @@
     flex-direction: column;
   }
 }
+
+.notfound-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: #f4f7fb;
+}
+
+.notfound-card {
+  width: 100%;
+  max-width: 480px;
+  background: white;
+  padding: 55px 35px;
+  border: 1px solid #e8edf4;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(30, 45, 80, 0.06);
+}
+
+.notfound-code {
+  font-size: 76px;
+  line-height: 1;
+  font-weight: 800;
+  color: #4f73ed;
+  margin: 0 0 18px;
+}
+
+.notfound-title {
+  font-size: 23px;
+  font-weight: 700;
+  color: #17263d;
+  margin: 0 0 12px;
+}
+
+.notfound-description {
+  color: #78869c;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 28px;
+}
+
+.notfound-link {
+  display: inline-block;
+  background: #4f73ed;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.notfound-link:hover {
+  background: #3d5fdb;
+}
+
+/* Project Details Page */
+
+.project-details-page {
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-block;
+  color: #4f73ed;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 28px;
+  transition: 0.2s;
+}
+
+.back-link:hover {
+  color: #3155ce;
+}
+
+.project-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: white;
+  padding: 30px;
+  border: 1px solid #e8edf4;
+  border-radius: 14px;
+  margin-bottom: 24px;
+}
+
+.project-details-label {
+  color: #4f73ed;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin: 0 0 12px;
+}
+
+.project-details-header h1 {
+  color: #17263d;
+  font-size: 28px;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+
+.project-details-subtitle {
+  color: #78869c;
+  font-size: 14px;
+  margin: 0;
+}
+
+.project-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.project-info-card {
+  background: white;
+  border: 1px solid #e8edf4;
+  border-radius: 13px;
+  padding: 25px;
+  transition: 0.2s;
+}
+
+.project-info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(30, 45, 80, 0.06);
+}
+
+.detail-label {
+  display: block;
+  color: #78869c;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.project-info-card h3 {
+  color: #17263d;
+  font-size: 19px;
+  margin: 0;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.project-status-text {
+  color: #4f73ed !important;
+}
+
+.project-details-state {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  color: #78869c;
+}
+
+.project-details-state h2 {
+  color: #17263d;
+  margin: 0;
+}
+
+.project-details-state p {
+  font-size: 14px;
+}
+
+.loading-spinner {
+  width: 35px;
+  height: 35px;
+  border: 3px solid #e5eaf2;
+  border-top-color: #4f73ed;
+  border-radius: 50%;
+  animation: projectSpin 0.8s linear infinite;
+}
+
+@keyframes projectSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 650px) {
+  .project-details-header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 22px;
+  }
+
+  .project-details-header h1 {
+    font-size: 23px;
+  }
+
+  .project-details-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.project-edit-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.project-edit-actions button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #4f73ed;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.project-edit-actions button:last-child:not(:first-child) {
+  background: #e9edf5;
+  color: #475569;
+}
+
+.project-edit-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.project-info-card input,
+.project-info-card select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #dce3ed;
+  border-radius: 7px;
+  font-size: 14px;
+  color: #17263d;
+  background: white;
+  outline: none;
+}
+
+.project-info-card input:focus,
+.project-info-card select:focus {
+  border-color: #4f73ed;
+  box-shadow: 0 0 0 3px rgba(79, 115, 237, 0.1);
+}
