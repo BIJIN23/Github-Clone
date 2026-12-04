@@ -65,3 +65,13 @@ export async function updateProject(
 
   return result.project;
 }
+
+export async function deleteProject(id: number): Promise<void> {
+  const response = await fetch(`http://localhost:5000/api/projects/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error("Unable to delete project");
+  }
+}

@@ -1,38 +1,37 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { createProject, fetchProjects } from "../api/project";
-import type { Project } from "../types/project";
 import { AuthContext } from "../context/AuthContext";
 import CreateProjectForm from "./CreateProjectForm";
 import type { CreateProjectInput } from "../validators/projectValidator";
+import { Link } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 
-function ProjectDashboard() {
+export default function ProjectDashboard() {
 
-    const [project, setProject] = useState<Project[]>([]);
-    const [loading, setloading] = useState(true);
-    const [creating, setCreating] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [loggingout, setLoggingout] = useState<boolean>(false);
     const [logoutError, setLogoutError] = useState<string | null>(null);
 
+    const queryClient = useQueryClient();
 
-    function loadProjects() {
-        setloading(true);
-        setError(null);
-        fetchProjects().then((data) => setProject(data))
-            .catch((err: unknown) => {
-                setError(err instanceof Error ? err.message : "Something went wrong");
+    const { data: Projects = [], isPending, isError, error: queryError } = useQuery({
+        queryKey: ["projects"],
+        queryFn: fetchProjects
+    })
+
+    const createMutation = useMutation({
+        mutationFn: createProject,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['projects']
             })
-            .finally(() => setloading(false))
-    }
-    useEffect(() => {
-        loadProjects();
-    }, [])
+        }
+    });
     const auth = useContext(AuthContext);
     if (auth === undefined) {
         throw new Error('user is not available')
     }
-    const { logout } = auth
+    const { logout } = auth;
 
     async function handleLogout() {
         setLoggingout(true);
@@ -51,24 +50,14 @@ function ProjectDashboard() {
         }
     }
     async function handleCreateProject(data: CreateProjectInput) {
-        try {
-            setCreating(true);
-            const newProject = await createProject(data);
-            setProject((PrevProjects) => [...PrevProjects, newProject]);
-        }
-        catch (err: unknown) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to create project"
-            );
-        }
-        finally {
-            setCreating(false)
-        }
+        await createMutation.mutateAsync(data);
     }
-    if (loading) {
-        return <div>Loading</div>
+
+    if (isPending) {
+        return <p>Loading projects...</p>;
+    }
+    if (isError) {
+        return <p>{queryError.message}</p>;
     }
     return (
         <main className="dashboard-page">
@@ -97,41 +86,41 @@ function ProjectDashboard() {
                     </div>
                 )}
 
-                {error && (
+                {isError && (
                     <div className="dashboard-error" role="alert">
-                        {error}
+                        {createMutation.error?.message}
                     </div>
                 )}
 
                 <section className="projects-section">
                     <h2 className="projects-heading">Your Projects</h2>
 
-                    {project.length === 0 ? (
+                    {Projects.length === 0 ? (
                         <div className="empty-state">
                             <h3>No projects yet</h3>
                             <p>Your projects will appear here.</p>
                         </div>
                     ) : (
                         <div className="project-grid">
-                            {project.map((p) => (
-                                <article className="project-card" key={p.id}>
-                                    <div className="project-card-header">
-                                        <h3 className="project-name">{p.name}</h3>
+                            {Projects.map((p) => (
+                                <Link to={`/dashboard/projects/${p.id}`} key={p.id}>
+                                    <article className="project-card" >
+                                        <div className="project-card-header">
+                                            <h3 className="project-name">{p.name}</h3>
 
-                                        <span className={`status-badge status-${p.status}`}>
-                                            {p.status}
-                                        </span>
-                                    </div>
-                                </article>
+                                            <span className={`status-badge status-${p.status}`}>
+                                                {p.status}
+                                            </span>
+                                        </div>
+                                    </article>
+                                </Link>
                             ))}
                         </div>
                     )}
                 </section>
 
             </div>
-            <CreateProjectForm onSubmit={handleCreateProject} onCreate={creating} />
+            <CreateProjectForm onSubmit={handleCreateProject} onCreate={createMutation.isPending} />
         </main>
     );
 }
-
-export default ProjectDashboard

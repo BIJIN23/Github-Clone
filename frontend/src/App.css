@@ -437,3 +437,113 @@
   border-color: #4f73ed;
   box-shadow: 0 0 0 3px rgba(79, 115, 237, 0.1);
 }
+
+/* Delete Project Button */
+
+.delete-project-button {
+  background: #dc2626 !important;
+  color: white !important;
+}
+
+.delete-project-button:hover:not(:disabled) {
+  background: #b91c1c !important;
+}
+
+.delete-project-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Delete Confirmation Panel */
+
+.delete-confirmation {
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff7f7;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+}
+
+.delete-confirmation-content h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #991b1b;
+}
+
+.delete-confirmation-content p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.delete-confirmation-content strong {
+  color: #17263d;
+}
+
+.delete-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.delete-confirmation-actions button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.delete-cancel-button {
+  background: #e9edf5;
+  color: #475569;
+}
+
+.delete-cancel-button:hover:not(:disabled) {
+  background: #dce3ed;
+}
+
+.delete-confirm-button {
+  background: #dc2626;
+  color: white;
+}
+
+.delete-confirm-button:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.delete-confirmation-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.delete-error {
+  margin-top: 16px;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+@media (max-width: 650px) {
+  .delete-confirmation {
+    padding: 18px;
+  }
+
+  .delete-confirmation-actions {
+    flex-direction: column;
+  }
+
+  .delete-confirmation-actions button {
+    width: 100%;
+  }
+
+  .project-edit-actions {
+    flex-wrap: wrap;
+  }
+}

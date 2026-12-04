@@ -3,6 +3,7 @@ import { AuthContext } from "./AuthContext";
 import { getCurrentUser, logoutUser } from "../api/auth";
 import type { ReactNode } from 'react'
 import type { User } from "../types/user";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface AuthProviderProps {
     children: ReactNode
@@ -12,6 +13,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const queryClient = useQueryClient();
 
     useEffect(() => {
         let active = true;
@@ -41,7 +43,9 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         setUser(loggedInUser);
     }
     async function logout(): Promise<void> {
-        await logoutUser()
+        await logoutUser();
+        await queryClient.cancelQueries();
+        queryClient.clear();
         setUser(null)
     }
 

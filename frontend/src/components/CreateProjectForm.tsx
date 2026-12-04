@@ -8,12 +8,12 @@ import {
 
 interface CreateProjectFormProps {
     onSubmit: (data: CreateProjectInput) => void | Promise<void>;
-    creating: boolean;
+    onCreate: boolean;
 }
 
 export default function CreateProjectForm({
     onSubmit,
-    creating,
+    onCreate,
 }: CreateProjectFormProps) {
 
     const [name, setName] = useState("");
@@ -100,8 +100,8 @@ export default function CreateProjectForm({
                     )}
                 </div>
 
-                <button type="submit" disabled={creating}>
-                    {creating ? "Creating..." : "Create Project"}
+                <button type="submit" disabled={onCreate}>
+                    {onCreate ? "Creating..." : "Create Project"}
                 </button>
 
             </form>

@@ -1,72 +1,59 @@
 
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router";
-import { getProjectById, updateProject } from "../api/project";
-import type { createProjectInput, Project, ProjectStatus } from "../types/project";
+import { useState } from "react";
+import { useParams, Link, useNavigate } from "react-router";
+import { deleteProject, getProjectById, updateProject } from "../api/project";
+import type { createProjectInput, ProjectStatus } from "../types/project";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export default function ProjectDetails() {
     const { id } = useParams();
     const projectId = Number(id);
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
-    const [project, setProject] = useState<Project | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const isValidId =
+        id !== undefined &&
+        Number.isSafeInteger(projectId) &&
+        projectId > 0;
+
 
     const [editing, setEditing] = useState(false);
     const [editName, setEditName] = useState("");
     const [editStatus, setEditStatus] = useState<ProjectStatus>("planning");
 
-    const [updating, setUpdating] = useState(false);
-    const [updateError, setUpdateError] = useState<string | null>(null);
+    const [confirmDelete, setConfirmDelete] = useState(false);
 
-    useEffect(() => {
-        let active = true;
+    const { data: project, isPending, isError, error } = useQuery({
+        queryKey: ["projects", projectId],
+        queryFn: () => getProjectById(projectId),
+        enabled: isValidId
+    });
 
-        if (!Number.isSafeInteger(projectId) || projectId <= 0) {
-            setError("Invalid project ID");
-            setLoading(false);
-            return () => {
-                active = false;
-            };
+    const updateMutation = useMutation({
+        mutationFn: (data: createProjectInput) => updateProject(projectId, data),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ["projects"]
+            })
         }
-
-        setLoading(true);
-        setError(null);
-        setProject(null);
-
-        getProjectById(projectId)
-            .then((data) => {
-                if (active) setProject(data);
-            })
-            .catch((err: unknown) => {
-                if (active) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : "Unable to fetch project"
-                    );
-                }
-            })
-            .finally(() => {
-                if (active) setLoading(false);
-            });
-
-        return () => {
-            active = false;
-        };
-    }, [projectId]);
+    })
+    const deleteMutation = useMutation({
+        mutationFn: () => deleteProject(projectId)
+    })
 
     function handleEdit() {
         if (!project) return;
 
         setEditName(project.name);
         setEditStatus(project.status);
-        setUpdateError(null);
         setEditing(true);
     }
 
+
     async function handleUpdate() {
-        if (!project) return;
+        if (!project || updateMutation.isPending || deleteMutation.isPending) {
+            return;
+        }
 
         const data: createProjectInput = {
             name: editName,
@@ -74,29 +61,37 @@ export default function ProjectDetails() {
         };
 
         try {
-            setUpdating(true);
-            setUpdateError(null);
-
-            const updatedProject = await updateProject(
-                project.id,
-                data
-            );
-
-            setProject(updatedProject);
+            await updateMutation.mutateAsync(data);
             setEditing(false);
-
-        } catch (err: unknown) {
-            setUpdateError(
-                err instanceof Error
-                    ? err.message
-                    : "Unable to update project"
-            );
-        } finally {
-            setUpdating(false);
+        } catch {
+            // The mutation stores the error in updateMutation.error.
+            // Keep the edit form open so the user can retry.
         }
     }
 
-    if (loading) {
+    async function handleDelete() {
+        if (!project || deleteMutation.isPending || updateMutation.isPending) {
+            return;
+        }
+
+        try {
+            await deleteMutation.mutateAsync();
+            await queryClient.invalidateQueries({
+                queryKey: ["projects"],
+                refetchType: "none",
+            });
+
+            navigate("/dashboard/projects", { replace: true });
+        } catch {
+            // The mutation stores the error in deleteMutation.error.
+            // Stay on the page so the user can retry.
+        }
+    }
+
+    if (!isValidId) {
+        return <p>Invalid project ID.</p>;
+    }
+    if (isPending) {
         return <div className="project-details-state">Loading...</div>;
     }
 
@@ -104,7 +99,7 @@ export default function ProjectDetails() {
         return (
             <div className="project-details-state">
                 <h2>Unable to load project</h2>
-                <p>{error || "Project not found"}</p>
+                <p>{isError ? error.message : "Project not found"}</p>
                 <Link to="/dashboard/projects" className="back-link">
                     Back to Projects
                 </Link>
@@ -186,38 +181,97 @@ export default function ProjectDetails() {
 
             </section>
 
-            {updateError && (
+            {updateMutation.isError && (
                 <div className="dashboard-error" role="alert">
-                    {updateError}
+                    {updateMutation.error.message}
                 </div>
             )}
 
-            <div className="project-edit-actions">
 
+            <div className="project-edit-actions">
                 {editing ? (
                     <>
                         <button
                             onClick={handleUpdate}
-                            disabled={updating}
+                            disabled={updateMutation.isPending || deleteMutation.isPending}
                         >
-                            {updating ? "Saving..." : "Save Changes"}
+                            {updateMutation.isPending ? "Saving..." : "Save Changes"}
                         </button>
 
                         <button
                             onClick={() => setEditing(false)}
-                            disabled={updating}
+                            disabled={updateMutation.isPending || deleteMutation.isPending}
+                            className="cancel-button"
                         >
                             Cancel
                         </button>
                     </>
                 ) : (
-                    <button onClick={handleEdit}>
-                        Edit Project
-                    </button>
-                )}
+                    <>
+                        <button
+                            onClick={handleEdit}
+                            disabled={deleteMutation.isPending}
+                        >
+                            Edit Project
+                        </button>
 
+                        <button
+                            className="delete-project-button"
+                            onClick={() => {
+                                setConfirmDelete(true);
+                            }}
+                            disabled={deleteMutation.isPending}
+                        >
+                            Delete Project
+                        </button>
+                    </>
+                )}
             </div>
 
+            {confirmDelete && (
+                <div className="delete-confirmation" role="alertdialog"
+                    aria-labelledby="delete-confirmation-title"
+                    aria-describedby="delete-confirmation-description">
+
+                    <div className="delete-confirmation-content">
+                        <h3 id="delete-confirmation-title">
+                            Delete this project?
+                        </h3>
+
+                        <p id="delete-confirmation-description">
+                            Are you sure you want to delete
+                            <strong> {project.name}</strong>?
+                            This action cannot be undone.
+                        </p>
+                    </div>
+
+                    {deleteMutation.isError && (
+                        <p className="delete-error" role="alert">
+                            {deleteMutation.error.message}
+                        </p>
+                    )}
+
+                    <div className="delete-confirmation-actions">
+                        <button
+                            className="delete-cancel-button"
+                            onClick={() => {
+                                setConfirmDelete(false);
+                            }}
+                            disabled={deleteMutation.isPending}
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            className="delete-confirm-button"
+                            onClick={handleDelete}
+                            disabled={deleteMutation.isPending || updateMutation.isPending}
+                        >
+                            {deleteMutation.isPending ? "Deleting..." : "Yes, Delete Project"}
+                        </button>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }
